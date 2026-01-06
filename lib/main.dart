@@ -12,7 +12,11 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Flutter Demo',
-      theme: ThemeData(colorScheme: .fromSeed(seedColor: const Color.fromARGB(255, 58, 104, 183))),
+      theme: ThemeData(
+        colorScheme: .fromSeed(
+          seedColor: const Color.fromARGB(255, 33, 92, 170),
+        ),
+      ),
       home: const MyHomePage(title: 'Flutter WebView'),
     );
   }
@@ -33,8 +37,14 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   void initState() {
     super.initState();
-    _controller = WebViewController();
-    _controller.loadRequest(Uri.parse("https://flutter.dev/"));
+    _controller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+
+      // Load from URL
+      // ..loadRequest(Uri.parse("https://flutter.dev/"));
+
+      // Load from asset file: 'assets/index.html'
+      ..loadFlutterAsset('assets/index.html') ;
   }
 
   @override
