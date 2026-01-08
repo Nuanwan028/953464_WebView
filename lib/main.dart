@@ -11,7 +11,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: 'Flutter WebView',
       theme: ThemeData(
         colorScheme: .fromSeed(
           seedColor: const Color.fromARGB(255, 33, 92, 170),
@@ -39,14 +39,31 @@ class _MyHomePageState extends State<MyHomePage> {
     super.initState();
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onPageStarted: (url) {
+            print("page started loading: $url");
+            
+          },
+          onPageFinished: (url) {
+            print("page finished loading: $url");
+          },
+          onNavigationRequest: (request) {
+            if (request.url.startsWith("https://flutter.dev")) {
+              return NavigationDecision.navigate;
+            }
+            print("blocking navigation to ${request.url}");
+            return NavigationDecision.prevent;
+          },
+        ),
+      )
       // Load from URL
-      // ..loadRequest(Uri.parse("https://flutter.dev/"));
+      ..loadRequest(Uri.parse("https://flutter.dev/"));
+    // Load from asset file: 'assets/index.html'
+    // ..loadFlutterAsset('assets/index.html');
 
-      // Load from asset file: 'assets/index.html'
-      // ..loadFlutterAsset('assets/index.html') ;
-
-      // Load from HTML string
+    // Load from HTML string
+    /*
       ..loadHtmlString('''
       <!DOCTYPE html>
 <html>
@@ -174,7 +191,7 @@ class _MyHomePageState extends State<MyHomePage> {
 </html>
 
 ''');
-
+*/
   }
 
   @override
@@ -182,7 +199,31 @@ class _MyHomePageState extends State<MyHomePage> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(widget.title),
+        title: Text("WebView Navigation & Events"),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.arrow_back_ios),
+            onPressed: () async {
+              if (await _controller.canGoBack()) {
+                _controller.goBack();
+              }
+            },
+          ),
+          IconButton(
+            icon: Icon(Icons.arrow_forward_ios),
+            onPressed: () async {
+              if (await _controller.canGoForward()) {
+                _controller.goForward();
+              }
+            },
+          ),
+          IconButton(
+            icon: Icon(Icons.refresh),
+            onPressed: () {
+              _controller.reload();
+            },
+          ),
+        ],
       ),
       body: WebViewWidget(controller: _controller),
     );
