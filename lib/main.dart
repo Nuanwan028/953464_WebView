@@ -33,6 +33,7 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   late WebViewController _controller;
+  bool _isLoading = true;
 
   @override
   void initState() {
@@ -43,13 +44,19 @@ class _MyHomePageState extends State<MyHomePage> {
         NavigationDelegate(
           onPageStarted: (url) {
             print("page started loading: $url");
-            
+            setState(() {
+              _isLoading = true;
+            });
           },
           onPageFinished: (url) {
             print("page finished loading: $url");
+            setState(() {
+              _isLoading = false;
+            });
           },
           onNavigationRequest: (request) {
-            if (request.url.startsWith("https://flutter.dev")) {
+            if (request.url.startsWith("https://flutter.dev") ||
+                request.url.startsWith("https://docs.flutter.dev")) {
               return NavigationDecision.navigate;
             }
             print("blocking navigation to ${request.url}");
@@ -225,7 +232,17 @@ class _MyHomePageState extends State<MyHomePage> {
           ),
         ],
       ),
-      body: WebViewWidget(controller: _controller),
+      body: Stack(
+        children: [
+          WebViewWidget(controller: _controller),
+
+          if (_isLoading)
+            Container(
+              color: Colors.black.withOpacity(0.2),
+              child: const Center(child: CircularProgressIndicator()),
+            ),
+        ],
+      ),
     );
   }
 }
